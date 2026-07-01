@@ -4,7 +4,7 @@ CLANG_FORMAT ?= $(shell xcrun --find clang-format 2>/dev/null || command -v clan
 YAML_FILES := *.yaml
 CPP_FILES := components/tadiran/tadiran.cpp components/tadiran/tadiran.h
 
-.PHONY: lint format
+.PHONY: lint fmt ci build
 
 lint:
 	$(PYTHON) -m yamllint $(YAML_FILES)
