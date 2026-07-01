@@ -33,8 +33,21 @@ Not implemented yet:
 
 ## Usage
 
-Add this repository as a local external component source from your ESPHome
-configuration directory:
+Use this repository directly from Git:
+
+```yaml
+external_components:
+  - source:
+      type: git
+      url: https://github.com/liranbg/esphome-components
+      ref: main
+    components:
+      - tadiran
+```
+
+`ref` is optional, but recommended so you can pin to a known branch/tag/commit.
+
+If you prefer working from a local checkout, you can also use:
 
 ```yaml
 external_components:
