@@ -59,22 +59,22 @@ void TadiranClimate::transmit_state() {
 void TadiranClimate::build_state_(uint8_t code[TADIRAN_STATE_FRAME_SIZE]) {
   if (this->mode == climate::CLIMATE_MODE_OFF) {
     code[0] = 0x01;
-    code[1] = 0x14;
+    code[1] = 0x21;
     code[2] = 0x30;
     code[3] = 0x00;
     code[4] = 0x00;
-    code[5] = 0xC0;
+    code[5] = 0xC1;
     code[6] = 0x00;
-    code[7] = 0x15;
+    code[7] = 0x14;
     return;
   }
 
   code[0] = 0x01;
-  code[1] = ((1 + this->fan_speed_()) << 4) | (this->operation_mode_() & 0x0F);
+  code[1] = (this->fan_speed_() << 4) | (this->operation_mode_() & 0x0F);
   code[2] = 2 * this->temperature_();
   code[3] = 0x00;
   code[4] = 0x00;
-  code[5] = 0x30;
+  code[5] = this->mode == climate::CLIMATE_MODE_HEAT && this->fan_speed_() == 3 ? 0x32 : 0x31;
   code[6] = 0x00;
   code[7] = 0x00;
 
