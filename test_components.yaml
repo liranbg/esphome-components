@@ -1,0 +1,27 @@
+packages:
+  device: !include device.yaml
+
+infrared:
+  - platform: ir_rf_proxy
+    name: IR Proxy Transmitter
+    id: ir_proxy_transmitter
+    remote_transmitter_id: ir_transmitter
+
+# - platform: ir_rf_proxy
+#   name: IR Proxy Receiver
+#   id: ir_proxy_receiver
+#   receiver_frequency: 38kHz
+#   remote_receiver_id: ir_receiver
+
+remote_transmitter:
+  - pin:
+      number: 0
+    carrier_duty_percent: 50%
+    id: ir_transmitter
+
+climate:
+  - platform: tadiran
+    name: "Tadiran AC"
+    id: tadiran_ac
+    transmitter_id: ir_transmitter
+    # receiver_id: ir_receiver
