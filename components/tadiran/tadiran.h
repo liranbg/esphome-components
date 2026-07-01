@@ -28,6 +28,10 @@ static constexpr uint8_t TADIRAN_MODE_HEAT = 2;
 static constexpr uint8_t TADIRAN_MODE_FAN = 3;
 static constexpr uint8_t TADIRAN_MODE_DRY = 4;
 
+enum TadiranModel {
+  TADIRAN_MODEL_TAC490 = 0,
+};
+
 class TadiranClimate final : public climate_ir::ClimateIR {
  public:
   TadiranClimate()
@@ -45,6 +49,8 @@ class TadiranClimate final : public climate_ir::ClimateIR {
                                   climate::CLIMATE_SWING_VERTICAL,
                               }) {}
 
+  void set_model(TadiranModel model) { this->model_ = model; }
+
  protected:
   void transmit_state() override;
   climate::ClimateTraits traits() override;
@@ -55,6 +61,8 @@ class TadiranClimate final : public climate_ir::ClimateIR {
   uint8_t operation_mode_();
   uint8_t fan_speed_();
   uint8_t temperature_();
+
+  TadiranModel model_{TADIRAN_MODEL_TAC490};
 };
 
 }  // namespace esphome::tadiran

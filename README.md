@@ -9,6 +9,7 @@ climate:
   - platform: tadiran
     name: "Tadiran AC"
     transmitter_id: ir_transmitter
+    model: tac490
 ```
 
 It is based on the main protocol from [arikfe/IRTadiran](https://github.com/arikfe/IRTadiran), adapted to ESPHome's `climate_ir::ClimateIR` component model.
@@ -23,6 +24,7 @@ Implemented:
 - Fan auto, low, medium, high
 - Vertical swing on/off
 - Temperature range 16C to 30C
+- Platform-level `model` option (currently only `tac490`, default `tac490`)
 
 Not implemented yet:
 
@@ -71,6 +73,7 @@ climate:
   - platform: tadiran
     name: "Tadiran AC"
     transmitter_id: ir_transmitter
+    model: tac490
 ```
 
 For a complete local compile example, see `test_components.yaml`.

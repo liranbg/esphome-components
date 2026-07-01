@@ -24,4 +24,5 @@ climate:
     name: "Tadiran AC"
     id: tadiran_ac
     transmitter_id: ir_transmitter
+    model: tac490
     # receiver_id: ir_receiver

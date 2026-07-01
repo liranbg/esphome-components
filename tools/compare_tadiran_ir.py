@@ -157,7 +157,9 @@ def tadiran_cpp_pulses(frame: Iterable[int]) -> list[int]:
     return pulses
 
 
-def get_fixture_code(commands: dict, mode: str, temperature: int | None, fan: str | None) -> str | None:
+def get_fixture_code(
+    commands: dict, mode: str, temperature: int | None, fan: str | None
+) -> str | None:
     if mode == "off":
         return commands["off"]
     if fan == "medium":
@@ -197,7 +199,9 @@ def pulse_summary(cpp_pulses: list[int], fixture_pulses: list[int]) -> str:
     return f"first-frame pulse delta avg={avg_abs:.0f}us max={max_abs:.0f}us"
 
 
-def compare_case(commands: dict, mode: str, temperature: int | None, fan: str | None) -> None:
+def compare_case(
+    commands: dict, mode: str, temperature: int | None, fan: str | None
+) -> None:
     label = "OFF" if mode == "off" else f"{mode} {temperature} {fan}"
     cpp_frame = tadiran_cpp_bytes(mode, temperature, fan)
     cpp_pulse_frame = tadiran_cpp_pulses(cpp_frame)
@@ -228,14 +232,22 @@ def compare_case(commands: dict, mode: str, temperature: int | None, fan: str | 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("fixture_source", nargs="?", help="Local JSON file or http(s) URL to a SmartIR fixture")
-    parser.add_argument("--fixtures", help="Local JSON file or http(s) URL to a SmartIR fixture")
+    parser.add_argument(
+        "fixture_source",
+        nargs="?",
+        help="Local JSON file or http(s) URL to a SmartIR fixture",
+    )
+    parser.add_argument(
+        "--fixtures", help="Local JSON file or http(s) URL to a SmartIR fixture"
+    )
     args = parser.parse_args()
 
     source = args.fixtures or args.fixture_source or DEFAULT_FIXTURE_SOURCE
     fixture = load_fixture(source)
 
-    print(f"{fixture.get('manufacturer', 'Unknown')} {fixture.get('supportedModels', [''])[0]}")
+    print(
+        f"{fixture.get('manufacturer', 'Unknown')} {fixture.get('supportedModels', [''])[0]}"
+    )
     for mode, temperature, fan in DEFAULT_CASES:
         compare_case(fixture["commands"], mode, temperature, fan)
 

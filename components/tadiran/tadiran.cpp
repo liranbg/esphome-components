@@ -57,6 +57,12 @@ void TadiranClimate::transmit_state() {
 }
 
 void TadiranClimate::build_state_(uint8_t code[TADIRAN_STATE_FRAME_SIZE]) {
+  switch (this->model_) {
+    case TADIRAN_MODEL_TAC490:
+    default:
+      break;
+  }
+
   if (this->mode == climate::CLIMATE_MODE_OFF) {
     code[0] = 0x01;
     code[1] = 0x21;
