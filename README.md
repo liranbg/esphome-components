@@ -25,11 +25,11 @@ Implemented:
 - Vertical swing on/off
 - Temperature range 16C to 30C
 - Platform-level `model` option (currently only `tac490`, default `tac490`)
+- Original remote receive support through ESPHome `remote_receiver`
+- `receiver_id` support
 
 Not implemented yet:
 
-- Receiving or decoding original remote commands
-- `receiver_id` support
 - The separate `IRTadiranSakal` protocol variant
 - Hardware-verified frame fixtures for specific Tadiran models
 
@@ -69,10 +69,16 @@ remote_transmitter:
     carrier_duty_percent: 50%
     id: ir_transmitter
 
+remote_receiver:
+  - pin:
+      number: GPIOYY
+    id: ir_receiver
+
 climate:
   - platform: tadiran
     name: "Tadiran AC"
     transmitter_id: ir_transmitter
+    receiver_id: ir_receiver
     model: tac490
 ```
 
@@ -91,6 +97,7 @@ The current `tadiran` implementation follows the main `IRTadiran` protocol:
 - `0` bit timing: `545/1618`
 - Temperature encoded as `2 * temperature`
 - Mode and fan packed into byte `1`
+- Original remote capture for cool 22C auto fan decodes to `01 41 2C 00 00 30 00 17`
 - Swing flag in byte `6`
 - Checksum in byte `7`
 

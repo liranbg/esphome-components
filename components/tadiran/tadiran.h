@@ -8,6 +8,7 @@ static constexpr uint8_t TADIRAN_TEMP_MIN = 16;
 static constexpr uint8_t TADIRAN_TEMP_MAX = 30;
 
 static constexpr uint8_t TADIRAN_STATE_FRAME_SIZE = 8;
+static constexpr uint8_t TADIRAN_FRAME_PREFIX = 0x01;
 
 static constexpr uint32_t TADIRAN_IR_FREQUENCY = 38000;
 static constexpr uint32_t TADIRAN_HEADER_MARK = 8000;
@@ -53,10 +54,13 @@ class TadiranClimate final : public climate_ir::ClimateIR {
 
  protected:
   void transmit_state() override;
+  bool on_receive(remote_base::RemoteReceiveData data) override;
   climate::ClimateTraits traits() override;
 
   void build_state_(uint8_t code[TADIRAN_STATE_FRAME_SIZE]);
   void update_checksum_(uint8_t code[TADIRAN_STATE_FRAME_SIZE]);
+  bool valid_checksum_(const uint8_t code[TADIRAN_STATE_FRAME_SIZE]);
+  bool parse_state_frame_(const uint8_t code[TADIRAN_STATE_FRAME_SIZE]);
 
   uint8_t operation_mode_();
   uint8_t fan_speed_();

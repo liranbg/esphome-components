@@ -64,7 +64,7 @@ void TadiranClimate::build_state_(uint8_t code[TADIRAN_STATE_FRAME_SIZE]) {
   }
 
   if (this->mode == climate::CLIMATE_MODE_OFF) {
-    code[0] = 0x01;
+    code[0] = TADIRAN_FRAME_PREFIX;
     code[1] = 0x21;
     code[2] = 0x30;
     code[3] = 0x00;
@@ -75,12 +75,12 @@ void TadiranClimate::build_state_(uint8_t code[TADIRAN_STATE_FRAME_SIZE]) {
     return;
   }
 
-  code[0] = 0x01;
+  code[0] = TADIRAN_FRAME_PREFIX;
   code[1] = (this->fan_speed_() << 4) | (this->operation_mode_() & 0x0F);
   code[2] = 2 * this->temperature_();
   code[3] = 0x00;
   code[4] = 0x00;
-  code[5] = this->mode == climate::CLIMATE_MODE_HEAT && this->fan_speed_() == 3 ? 0x32 : 0x31;
+  code[5] = this->mode == climate::CLIMATE_MODE_HEAT && this->fan_speed_() == 3 ? 0x32 : 0x30;
   code[6] = 0x00;
   code[7] = 0x00;
 
@@ -103,6 +103,93 @@ void TadiranClimate::update_checksum_(uint8_t code[TADIRAN_STATE_FRAME_SIZE]) {
 
   const int factor = 0x0F * (3 + temperature / 8) + fan * 0x0F + (swing ? 0xB4 : 0);
   code[7] = static_cast<uint8_t>(sum - factor);
+}
+
+bool TadiranClimate::valid_checksum_(const uint8_t code[TADIRAN_STATE_FRAME_SIZE]) {
+  uint8_t expected[TADIRAN_STATE_FRAME_SIZE];
+  memcpy(expected, code, TADIRAN_STATE_FRAME_SIZE);
+  this->update_checksum_(expected);
+  return expected[7] == code[7];
+}
+
+bool TadiranClimate::parse_state_frame_(const uint8_t code[TADIRAN_STATE_FRAME_SIZE]) {
+  if (code[0] != TADIRAN_FRAME_PREFIX) {
+    return false;
+  }
+
+  if (code[1] == 0x21 && code[2] == 0x30 && code[3] == 0x00 && code[4] == 0x00 && code[5] == 0xC1 && code[6] == 0x00 &&
+      code[7] == 0x14) {
+    this->mode = climate::CLIMATE_MODE_OFF;
+    this->publish_state();
+    return true;
+  }
+
+  if (!this->valid_checksum_(code)) {
+    return false;
+  }
+
+  switch (code[1] & 0x0F) {
+    case TADIRAN_MODE_COOL:
+      this->mode = climate::CLIMATE_MODE_COOL;
+      break;
+    case TADIRAN_MODE_HEAT:
+      this->mode = climate::CLIMATE_MODE_HEAT;
+      break;
+    case TADIRAN_MODE_FAN:
+      this->mode = climate::CLIMATE_MODE_FAN_ONLY;
+      break;
+    case TADIRAN_MODE_DRY:
+      this->mode = climate::CLIMATE_MODE_DRY;
+      break;
+    default:
+      return false;
+  }
+
+  this->target_temperature = clamp<float>(code[2] / 2.0f, TADIRAN_TEMP_MIN, TADIRAN_TEMP_MAX);
+
+  switch ((code[1] & 0xF0) >> 4) {
+    case 1:
+      this->fan_mode = climate::CLIMATE_FAN_LOW;
+      break;
+    case 2:
+      this->fan_mode = climate::CLIMATE_FAN_MEDIUM;
+      break;
+    case 3:
+      this->fan_mode = climate::CLIMATE_FAN_HIGH;
+      break;
+    case 0:
+    case 4:
+      this->fan_mode = climate::CLIMATE_FAN_AUTO;
+      break;
+    default:
+      return false;
+  }
+
+  this->swing_mode = (code[6] & 0xC0) != 0 ? climate::CLIMATE_SWING_VERTICAL : climate::CLIMATE_SWING_OFF;
+  this->publish_state();
+  return true;
+}
+
+bool TadiranClimate::on_receive(remote_base::RemoteReceiveData data) {
+  uint8_t code[TADIRAN_STATE_FRAME_SIZE] = {};
+
+  if (!data.expect_item(TADIRAN_HEADER_MARK, TADIRAN_HEADER_SPACE)) {
+    return false;
+  }
+
+  for (uint8_t pos = 0; pos < TADIRAN_STATE_FRAME_SIZE; pos++) {
+    uint8_t byte = 0;
+    for (uint8_t bit = 0; bit < 8; bit++) {
+      if (data.expect_item(TADIRAN_ONE_MARK, TADIRAN_ONE_SPACE)) {
+        byte |= 1 << bit;
+      } else if (!data.expect_item(TADIRAN_ZERO_MARK, TADIRAN_ZERO_SPACE)) {
+        return false;
+      }
+    }
+    code[pos] = byte;
+  }
+
+  return this->parse_state_frame_(code);
 }
 
 uint8_t TadiranClimate::operation_mode_() {
@@ -131,7 +218,7 @@ uint8_t TadiranClimate::fan_speed_() {
       return 3;
     case climate::CLIMATE_FAN_AUTO:
     default:
-      return 0;
+      return 4;
   }
 }
 

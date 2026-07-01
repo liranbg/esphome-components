@@ -15,17 +15,11 @@ MODELS = {
     "tac490": TadiranModel.TADIRAN_MODEL_TAC490,
 }
 
-CONFIG_SCHEMA = climate_ir.climate_ir_schema(TadiranClimate).extend(
+CONFIG_SCHEMA = climate_ir.climate_ir_with_receiver_schema(TadiranClimate).extend(
     {
         cv.Optional(CONF_MODEL): cv.enum(MODELS, lower=True),
     }
 )
-
-"""
-Using climate_ir_schema, not climate_ir_with_receiver_schema, until we implement original-remote decoding. 
-ESPHome existing delonghi component is a good reference if we later add receiver_id support, 
-since it uses climate_ir_with_receiver_schema and implements on_receive().
-"""
 
 
 async def to_code(config):

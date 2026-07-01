@@ -32,7 +32,7 @@ MODE_CODES = {
 }
 
 FAN_CODES = {
-    "auto": 0,
+    "auto": 4,
     "low": 1,
     "medium": 2,
     "med": 2,
@@ -126,7 +126,7 @@ def tadiran_cpp_bytes(mode: str, temperature: int | None, fan: str | None) -> li
         2 * temperature,
         0x00,
         0x00,
-        0x32 if mode == "heat" and FAN_CODES[fan] == 3 else 0x31,
+        0x32 if mode == "heat" and FAN_CODES[fan] == 3 else 0x30,
         0x00,
         0x00,
     ]

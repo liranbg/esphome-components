@@ -19,10 +19,15 @@ remote_transmitter:
     carrier_duty_percent: 50%
     id: ir_transmitter
 
+remote_receiver:
+  - pin:
+      number: 4
+    id: ir_receiver
+
 climate:
   - platform: tadiran
     name: "Tadiran AC"
     id: tadiran_ac
     transmitter_id: ir_transmitter
     model: tac490
-    # receiver_id: ir_receiver
+    receiver_id: ir_receiver
