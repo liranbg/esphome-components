@@ -15,8 +15,9 @@ infrared:
 
 remote_transmitter:
   - pin:
-      number: 0
+      number: 17
     carrier_duty_percent: 50%
+    non_blocking: true
     id: ir_transmitter
 
 remote_receiver:
@@ -30,4 +31,11 @@ climate:
     id: tadiran_ac
     transmitter_id: ir_transmitter
     model: tac490
+    receiver_id: ir_receiver
+
+  - platform: tornado
+    name: "Tornado AC"
+    id: tornado_ac
+    transmitter_id: ir_transmitter
+    model: master22
     receiver_id: ir_receiver

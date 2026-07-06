@@ -1,8 +1,9 @@
-# ESPHome Tadiran IR Components
+# ESPHome IR Components
 
-External ESPHome components for Tadiran air conditioners.
+External ESPHome components for air conditioners.
 
-The current implementation provides a transmit-only `climate` platform:
+The current implementation provides `climate` platforms for Tadiran and Tornado
+air conditioners:
 
 ```yaml
 climate:
@@ -10,28 +11,46 @@ climate:
     name: "Tadiran AC"
     transmitter_id: ir_transmitter
     model: tac490
+
+  - platform: tornado
+    name: "Tornado AC"
+    transmitter_id: ir_transmitter
+    model: master22
 ```
 
-It is based on the main protocol from [arikfe/IRTadiran](https://github.com/arikfe/IRTadiran), adapted to ESPHome's `climate_ir::ClimateIR` component model.
+The Tadiran implementation is based on the main protocol from
+[arikfe/IRTadiran](https://github.com/arikfe/IRTadiran), adapted to ESPHome's
+`climate_ir::ClimateIR` component model.
+
+The Tornado Master-22 X implementation is based on SmartIR climate fixture
+[`1622.json`](https://raw.githubusercontent.com/smartHomeHub/SmartIR/master/codes/climate/1622.json).
 
 ## Status
 
 Implemented:
 
 - `platform: tadiran`
+- `platform: tornado`
 - IR transmit support through ESPHome `remote_transmitter`
-- Cool, heat, dry, fan-only, off
-- Fan auto, low, medium, high
-- Vertical swing on/off
-- Temperature range 16C to 30C
-- Platform-level `model` option (currently only `tac490`, default `tac490`)
-- Original remote receive support through ESPHome `remote_receiver`
+- Tadiran: cool, heat, dry, fan-only, off
+- Tadiran: fan auto, low, medium, high
+- Tadiran: vertical swing on/off
+- Tadiran: temperature range 16C to 30C
+- Tadiran: platform-level `model` option (currently only `tac490`, default `tac490`)
+- Tadiran: original remote receive support through ESPHome `remote_receiver`
+- Tornado Master-22 X: cool, heat, off
+- Tornado Master-22 X: fan auto, low, medium, high
+- Tornado Master-22 X: swing off, horizontal, vertical, both
+- Tornado Master-22 X: temperature range 16C to 32C
+- Tornado Master-22 X: platform-level `model` option (currently only `master22`, default `master22`)
+- Tornado Master-22 X: remote receive support through ESPHome `remote_receiver`
 - `receiver_id` support
 
 Not implemented yet:
 
-- The separate `IRTadiranSakal` protocol variant
 - Hardware-verified frame fixtures for specific Tadiran models
+- Tornado dry, fan-only, and heat_cool modes; these are not present in the
+  SmartIR 1622 fixture
 
 ## Usage
 
@@ -45,6 +64,7 @@ external_components:
       ref: main
     components:
       - tadiran
+      - tornado
 ```
 
 `ref` is optional, but recommended so you can pin to a known branch/tag/commit.
@@ -58,9 +78,10 @@ external_components:
       path: components
     components:
       - tadiran
+      - tornado
 ```
 
-Configure a transmitter and the Tadiran climate entity:
+Configure a transmitter and the climate entities:
 
 ```yaml
 remote_transmitter:
@@ -80,6 +101,12 @@ climate:
     transmitter_id: ir_transmitter
     receiver_id: ir_receiver
     model: tac490
+
+  - platform: tornado
+    name: "Tornado AC"
+    transmitter_id: ir_transmitter
+    receiver_id: ir_receiver
+    model: master22
 ```
 
 For a complete local compile example, see `test_components.yaml`.
@@ -101,9 +128,19 @@ The current `tadiran` implementation follows the main `IRTadiran` protocol:
 - Swing flag in byte `6`
 - Checksum in byte `7`
 
-The source repository also includes `IRTadiranSakal`, which appears to use a
-different frame layout and timing. That variant is intentionally not mixed into
-this component until it can be modelled cleanly.
+
+The current `tornado` implementation follows SmartIR `1622.json`:
+
+- 13-byte state frame
+- 38 kHz carrier
+- Header mark/space around `9650/4900`
+- Single 104-bit frame
+- MSB-first byte encoding
+- `1` bit timing: `560/1800`
+- `0` bit timing: `560/600`
+- Temperature encoded with the SmartIR fixture lookup table for 16C to 32C
+- Cool/heat, fan, and swing state bytes derived from the SmartIR fixture
+- Final checksum byte is fixture-derived for each supported state
 
 ## Development
 

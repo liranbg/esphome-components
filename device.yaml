@@ -1,5 +1,5 @@
 esphome:
-  name: components_test
+  name: components-test
   build_path: build/components_test
 
 esp32:
@@ -15,3 +15,4 @@ external_components:
       path: components
     components:
       - tadiran
+      - tornado

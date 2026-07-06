@@ -2,7 +2,7 @@ PYTHON ?= .venv/bin/python
 CLANG_FORMAT ?= $(shell xcrun --find clang-format 2>/dev/null || command -v clang-format)
 
 YAML_FILES := *.yaml
-CPP_FILES := components/tadiran/tadiran.cpp components/tadiran/tadiran.h
+CPP_FILES := components/tadiran/tadiran.cpp components/tadiran/tadiran.h components/tornado/tornado.cpp components/tornado/tornado.h
 
 .PHONY: lint fmt ci build
 
